@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nàdar Oak - Oak Frame Project Estimator</title>
+
+  <!-- Fonts per brand guidelines: Libre Baskerville (headings), Roboto (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Earthy, oak-led palette (chosen to harmonise with nadaroak.co.uk look and photography) */
+      --bg: #f6f2ea;
+      --card: #ffffff;
+      --ink: #1f1f1f;
+      --muted: #5b5b5b;
+      --line: rgba(0,0,0,.10);
+      --oak: #7a5a2a;
+      --forest: #2f4a3a;
+      --forest-2: #3e5f4a;
+      --soft: rgba(47,74,58,.08);
+      --shadow: 0 14px 40px rgba(0,0,0,.10);
+
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Roboto, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(122,90,42,.10), transparent 55%),
+                  radial-gradient(1200px 800px at 90% 20%, rgba(47,74,58,.12), transparent 55%),
+                  var(--bg);
+    }
+
+    .wrap{
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 44px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 18px;
+      padding: 8px 2px 18px;
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+    h1{
+      margin:0;
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(22px, 2.6vw, 34px);
+      letter-spacing: .2px;
+      line-height: 1.15;
+    }
+    .sub{
+      margin:0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 64ch;
+      font-size: 15px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.65);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .dot{
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--forest), var(--oak));
+      box-shadow: 0 0 0 4px rgba(47,74,58,.10);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns: 1fr}
+      .badge{display:none}
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card-h{
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(47,74,58,.06), rgba(255,255,255,0));
+    }
+    .card-h h2{
+      margin:0 0 6px 0;
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .card-h p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .card-b{padding: 16px 18px 18px}
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px){
+      .row{grid-template-columns: 1fr}
+    }
+
+    label{
+      display:block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    .req{color: var(--oak); font-weight: 700}
+    input, select{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,.16);
+      background: #fff;
+      outline: none;
+      font-size: 15px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(47,74,58,.55);
+      box-shadow: 0 0 0 4px var(--soft);
+    }
+
+    .seg{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .seg input{display:none}
+    .pill{
+      border:1px solid rgba(0,0,0,.14);
+      background: #fff;
+      border-radius: 999px;
+      padding: 10px 12px;
+      cursor:pointer;
+      font-size: 14px;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      user-select:none;
+    }
+    .pill b{font-weight:600}
+    .seg input:checked + .pill{
+      border-color: rgba(47,74,58,.70);
+      box-shadow: 0 0 0 4px var(--soft);
+      background: rgba(47,74,58,.06);
+    }
+
+    .checks{
+      display:grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .check{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      padding: 12px;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,.85);
+    }
+    .check input{width:18px; height:18px; margin-top: 2px}
+    .check .t{font-size: 14px; line-height: 1.35}
+    .check .s{font-size: 12.5px; color: var(--muted); margin-top: 2px}
+
+    .note{
+      margin-top: 14px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(122,90,42,.25);
+      background: rgba(122,90,42,.06);
+      color: #3b2b11;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Results */
+    .resultTop{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      padding: 18px;
+    }
+    .big{
+      display:flex;
+      justify-content:space-between;
+      gap: 12px;
+      align-items:flex-end;
+      padding: 14px 14px;
+      border: 1px solid rgba(47,74,58,.18);
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(47,74,58,.08), rgba(122,90,42,.06));
+    }
+    .big .k{
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    .big .v{
+      font-family: "Libre Baskerville", Georgia, serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: .3px;
+    }
+    .big .range{
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 8px;
+    }
+    .chip{
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: rgba(0,0,0,.04);
+      border: 1px solid rgba(0,0,0,.10);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    table{
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow:hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    th, td{
+      padding: 10px 12px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--line);
+    }
+    th{
+      text-align:left;
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(0,0,0,.03);
+    }
+    tr:last-child td{border-bottom:none}
+    td:last-child{text-align:right; font-weight: 600}
+
+    .cta{
+      display:flex;
+      gap: 10px;
+      flex-wrap:wrap;
+      margin-top: 14px;
+    }
+    .btn{
+      appearance:none;
+      border:none;
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor:pointer;
+      font-size: 14px;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 10px;
+    }
+    .btnPrimary{
+      background: linear-gradient(135deg, var(--forest), var(--forest-2));
+      color:#fff;
+      box-shadow: 0 14px 26px rgba(47,74,58,.22);
+    }
+    .btnSecondary{
+      background: #fff;
+      border: 1px solid rgba(47,74,58,.32);
+      color: var(--forest);
+    }
+    .btn:active{transform: translateY(1px)}
+    .smallprint{
+      margin: 14px 18px 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .divider{
+      height:1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+
+    .capture{
+      display:grid;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.12);
+      background: rgba(255,255,255,.85);
+    }
+    .capture .capTitle{
+      font-weight: 700;
+      font-size: 13.5px;
+      margin: 0;
+    }
+    .capture .capSub{
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px){ .two{grid-template-columns:1fr} }
+
+    footer{
+      margin-top: 18px;
+      text-align:center;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    footer a{color: var(--forest); text-decoration:none}
+    footer a:hover{text-decoration:underline}
+
+    .hidden{display:none !important}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Oak Frame Project Estimator</h1>
+        <p class="sub">
+          A quick, customer-facing budget range tool for oak-framed projects. Enter a few details to see an estimated investment range,
+          plus a simple cost breakdown.
+        </p>
+      </div>
+      <div class="badge" title="This is a guide estimate - fixed pricing requires a detailed design.">
+        <span class="dot"></span>
+        Guide estimate - no hidden extras, but final pricing needs a detailed design
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Inputs -->
+      <section class="card" aria-label="Inputs">
+        <div class="card-h">
+          <h2>Your project</h2>
+          <p>Choose the type of project, size and build level. Add any options that apply.</p>
+        </div>
+        <div class="card-b">
+          <div class="row">
+            <div>
+              <label for="projectType">Project type <span class="req">*</span></label>
+              <select id="projectType">
+                <option value="extension">Extension</option>
+                <option value="garden">Garden room / outbuilding</option>
+                <option value="porch">Porch / small structure</option>
+                <option value="newbuild">New build house</option>
+              </select>
+            </div>
+            <div>
+              <label for="storeys">Storeys <span class="req">*</span></label>
+              <select id="storeys">
+                <option value="1">1 storey</option>
+                <option value="2">2 storeys</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="width">Width (m) <span class="req">*</span></label>
+              <input id="width" type="number" min="1" step="0.1" value="6" />
+            </div>
+            <div>
+              <label for="length">Length (m) <span class="req">*</span></label>
+              <input id="length" type="number" min="1" step="0.1" value="4" />
+            </div>
+          </div>
+
+          <div>
+            <label>Build level <span class="req">*</span></label>
+            <div class="seg" role="radiogroup" aria-label="Build level">
+              <input type="radio" name="build" id="b_frame" value="frame" checked>
+              <label class="pill" for="b_frame"><b>Frame supply only</b> - design + oak frame</label>
+
+              <input type="radio" name="build" id="b_erect" value="erect">
+              <label class="pill" for="b_erect"><b>Frame + erection</b> - supply, install, make weather-tight</label>
+
+              <input type="radio" name="build" id="b_turnkey" value="turnkey">
+              <label class="pill" for="b_turnkey"><b>Turnkey build</b> - full build service</label>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <label>Options (if applicable)</label>
+            <div class="checks">
+              <label class="check">
+                <input id="opt_glazing" type="checkbox" checked>
+                <span>
+                  <div class="t"><b>Glazing included</b></div>
+                  <div class="s">Typical large-format glazing allowance (adjusted by project type).</div>
+                </span>
+              </label>
+              <label class="check">
+                <input id="opt_complexRoof" type="checkbox">
+                <span>
+                  <div class="t"><b>Complex roof geometry</b></div>
+                  <div class="s">Valleys, hips, irregular spans, feature trusses, etc.</div>
+                </span>
+              </label>
+              <label class="check">
+                <input id="opt_heritage" type="checkbox">
+                <span>
+                  <div class="t"><b>Heritage constraints</b></div>
+                  <div class="s">Listed buildings, conservation areas, higher detailing and approvals.</div>
+                </span>
+              </label>
+              <label class="check">
+                <input id="opt_airDried" type="checkbox">
+                <span>
+                  <div class="t"><b>Air-dried / specialist oak</b></div>
+                  <div class="s">Higher material and finishing requirements.</div>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="note">
+            This estimator uses seed pricing data and typical allowances to produce a <b>budget range</b>.
+            For a fixed-price quotation, we will need drawings and a site review.
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <aside class="card" aria-label="Results">
+        <div class="card-h">
+          <h2>Your estimate</h2>
+          <p>Live-updating guide price range, plus a transparent breakdown.</p>
+        </div>
+
+        <div class="resultTop">
+          <div class="big">
+            <div>
+              <p class="k">Estimated investment (guide range)</p>
+              <p class="v" id="totalRange">£-</p>
+              <div class="range" id="rangeNote">Based on typical allowances and scope.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="chips" style="justify-content:flex-end">
+                <span class="chip" id="chip_area">Area: - m²</span>
+                <span class="chip" id="chip_oak">Oak: - m³</span>
+              </div>
+              <div class="chips" style="justify-content:flex-end; margin-top:8px">
+                <span class="chip" id="chip_tier">Tier: -</span>
+              </div>
+            </div>
+          </div>
+
+          <table aria-label="Breakdown table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Estimate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Oak frame (incl. design)</td><td id="row_frame">£-</td></tr>
+              <tr><td>Glazing allowance</td><td id="row_glazing">£-</td></tr>
+              <tr><td>Installation / site works</td><td id="row_install">£-</td></tr>
+              <tr><td>Finishing works (turnkey only)</td><td id="row_finish">£-</td></tr>
+              <tr><td><b>Total (guide range)</b></td><td id="row_total"><b>£-</b></td></tr>
+            </tbody>
+          </table>
+
+          <div class="capture" id="captureBox">
+            <p class="capTitle">Send this estimate to yourself (optional)</p>
+            <p class="capSub">
+              This form does not submit anywhere by default - it simply prepares the summary so you can copy it into your enquiry.
+              Your web developer can connect it to your WordPress form or Mailchimp if desired.
+            </p>
+            <div class="two">
+              <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label for="postcode">Postcode</label>
+                <input id="postcode" type="text" placeholder="KT11" />
+              </div>
+            </div>
+            <button class="btn btnSecondary" id="copyBtn" type="button">Copy estimate summary</button>
+            <div id="copied" class="capSub hidden" aria-live="polite">Copied to clipboard.</div>
+          </div>
+
+          <div class="cta">
+            <a class="btn btnPrimary" id="ctaBtn" href="https://www.nadaroak.co.uk/contact/" target="_blank" rel="noopener">Book your free consultation</a>
+            <button class="btn btnSecondary" id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="smallprint">
+          <b>Important:</b> This is a guide estimate only. Costs vary with specification, detailing, access, groundworks, services,
+          structural interfaces, planning requirements and regional labour rates. A fixed price quotation is provided after detailed design.
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      nàdar oak - The Long Barn, Down Farm, Cobham Park Road, Surrey, KT11 3NE - 01932 590111 - enquiries@nadaroak.co.uk
+      <br>
+      <a href="https://www.nadaroak.co.uk/" target="_blank" rel="noopener">nadaroak.co.uk</a>
+    </footer>
+  </div>
+
+<script>
+/*
+  Seed-data estimator model (simple, explainable, and easy to adjust later)
+  - Uses typical oak volume per m², calibrated to sample frames you provided previously.
+  - Produces a guide range (+/- uncertainty) and a transparent breakdown.
+  - All parameters are collected into CONFIG for easy tweaking.
+*/
+
+const CONFIG = {
+  // Oak volume per m² (m³ of oak per m² of plan area) - tuned from seed examples
+  oakPerM2: 0.12,            // baseline
+  oakPerM2_storey2Bonus: 0.03, // extra oak intensity for 2 storeys
+
+  // Base oak frame pricing (frame supply only) - seed-based
+  frameFixedGBP: 2500,         // engineering/design allowance
+  framePerM3GBP: 2700,         // base cost per m³ of oak
+
+  // Multipliers by project type (reflects typical complexity + detailing)
+  projectTypeMult: {
+    extension: 1.00,
+    garden: 0.92,
+    porch: 0.82,
+    newbuild: 1.15
+  },
+
+  // Build level multipliers and allowance behaviour
+  buildLevel: {
+    frame:   { mult: 1.00, installMult: 0.00, finishMult: 0.00 },
+    erect:   { mult: 1.10, installMult: 0.55, finishMult: 0.00 },
+    turnkey: { mult: 1.08, installMult: 0.85, finishMult: 1.25 }
+  },
+
+  // Glazing assumptions
+  glazing: {
+    // ratio of plan area that typically ends up as significant glazing area
+    ratioByProject: { extension: 0.35, garden: 0.30, porch: 0.18, newbuild: 0.22 },
+    costPerM2GBP: 650
+  },
+
+  // Option uplifts (applied to relevant parts)
+  options: {
+    complexRoof: 0.10, // uplift on frame + install
+    heritage:    0.08, // uplift on frame + detailing
+    airDried:    0.06  // uplift on frame only
+  },
+
+  // Installation and finishing baselines (scaled by area)
+  install: {
+    baseGBP: 2200,
+    perM2GBP: 140
+  },
+  finishing: {
+    baseGBP: 6500,
+    perM2GBP: 520
+  },
+
+  // Range uncertainty (guide range)
+  uncertainty: 0.12, // +/- 12%
+
+  // Tier thresholds (positioning)
+  tiers: [
+    { name: "Entry specification",  max: 120000 },
+    { name: "Premium specification", max: 280000 },
+    { name: "Architectural specification", max: Infinity }
+  ]
+};
+
+function gbp(n){
+  if (!isFinite(n)) return "£-";
+  return "£" + Math.round(n).toLocaleString("en-GB");
+}
+function gbpRange(min, max){
+  return `${gbp(min)} - ${gbp(max)}`;
+}
+function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+function getInputs(){
+  const projectType = document.getElementById("projectType").value;
+  const storeys = parseInt(document.getElementById("storeys").value, 10);
+  const width = parseFloat(document.getElementById("width").value);
+  const length = parseFloat(document.getElementById("length").value);
+
+  const build = document.querySelector("input[name='build']:checked")?.value || "frame";
+
+  const glazing = document.getElementById("opt_glazing").checked;
+  const complexRoof = document.getElementById("opt_complexRoof").checked;
+  const heritage = document.getElementById("opt_heritage").checked;
+  const airDried = document.getElementById("opt_airDried").checked;
+
+  return { projectType, storeys, width, length, build, glazing, complexRoof, heritage, airDried };
+}
+
+function estimate(){
+  const inpt = getInputs();
+
+  const safeW = isFinite(inpt.width) ? inpt.width : 0;
+  const safeL = isFinite(inpt.length) ? inpt.length : 0;
+
+  const area = clamp(safeW * safeL, 0, 2000); // m² safeguard
+  const oakIntensity = CONFIG.oakPerM2 + (inpt.storeys === 2 ? CONFIG.oakPerM2_storey2Bonus : 0);
+  const oakM3_raw = area * oakIntensity;
+
+  // Project type and base build influence
+  const ptMult = CONFIG.projectTypeMult[inpt.projectType] ?? 1.0;
+
+  // Frame estimate (supply-only baseline)
+  let frameBase = (CONFIG.frameFixedGBP + oakM3_raw * CONFIG.framePerM3GBP) * ptMult;
+
+  // Options
+  if (inpt.airDried) frameBase *= (1 + CONFIG.options.airDried);
+
+  // Build level modifiers
+  const buildCfg = CONFIG.buildLevel[inpt.build] || CONFIG.buildLevel.frame;
+  frameBase *= buildCfg.mult;
+
+  // Glazing allowance
+  let glazingCost = 0;
+  if (inpt.glazing){
+    const glazedM2 = area * (CONFIG.glazing.ratioByProject[inpt.projectType] ?? 0.30);
+    glazingCost = glazedM2 * CONFIG.glazing.costPerM2GBP * ptMult;
+    // Glazing generally more relevant for erect/turnkey - but keep it visible either way
+    if (inpt.build === "frame") glazingCost *= 0.65; // some clients source glazing separately
+  }
+
+  // Installation / site works
+  let installCost = 0;
+  if (inpt.build !== "frame"){
+    installCost = (CONFIG.install.baseGBP + area * CONFIG.install.perM2GBP) * ptMult;
+    installCost *= buildCfg.installMult;
+  }
+
+  // Finishing works (turnkey only)
+  let finishingCost = 0;
+  if (inpt.build === "turnkey"){
+    finishingCost = (CONFIG.finishing.baseGBP + area * CONFIG.finishing.perM2GBP) * ptMult;
+    finishingCost *= buildCfg.finishMult;
+  }
+
+  // Complex roof uplift hits frame + install
+  if (inpt.complexRoof){
+    frameBase *= (1 + CONFIG.options.complexRoof);
+    installCost *= (1 + CONFIG.options.complexRoof);
+  }
+  // Heritage uplift hits frame + finishing
+  if (inpt.heritage){
+    frameBase *= (1 + CONFIG.options.heritage);
+    finishingCost *= (1 + CONFIG.options.heritage);
+  }
+
+  const total = frameBase + glazingCost + installCost + finishingCost;
+
+  // Range
+  const u = CONFIG.uncertainty;
+  const min = total * (1 - u);
+  const max = total * (1 + u);
+
+  // Tier label (use mid-point)
+  const mid = (min + max) / 2;
+  const tier = CONFIG.tiers.find(t => mid <= t.max)?.name || "Premium specification";
+
+  // Display oak volume as a round number
+  const oakM3 = Math.max(0, oakM3_raw);
+
+  // Build breakdown ranges (proportionate uncertainty)
+  const toRange = (x) => ({ min: x*(1-u), max: x*(1+u) });
+
+  return {
+    area, oakM3, min, max, tier,
+    frame: toRange(frameBase),
+    glazing: toRange(glazingCost),
+    install: toRange(installCost),
+    finish: toRange(finishingCost)
+  };
+}
+
+function render(){
+  const r = estimate();
+
+  document.getElementById("totalRange").textContent = gbpRange(r.min, r.max);
+  document.getElementById("row_total").textContent = gbpRange(r.min, r.max);
+
+  document.getElementById("chip_area").textContent = `Area: ${r.area.toFixed(1)} m²`;
+  document.getElementById("chip_oak").textContent  = `Oak: ${r.oakM3.toFixed(2)} m³`;
+  document.getElementById("chip_tier").textContent = `Tier: ${r.tier}`;
+
+  document.getElementById("row_frame").textContent  = gbpRange(r.frame.min, r.frame.max);
+  document.getElementById("row_glazing").textContent= (r.glazing.min > 1 ? gbpRange(r.glazing.min, r.glazing.max) : "£0");
+  document.getElementById("row_install").textContent= (r.install.min > 1 ? gbpRange(r.install.min, r.install.max) : "£0");
+  document.getElementById("row_finish").textContent = (r.finish.min > 1 ? gbpRange(r.finish.min, r.finish.max) : "£0");
+
+  const note = document.getElementById("rangeNote");
+  if (r.area <= 0){
+    note.textContent = "Enter width and length to see an estimate.";
+  } else {
+    note.textContent = "Based on typical allowances and scope - fixed pricing follows detailed design.";
+  }
+}
+
+function summaryText(){
+  const inpt = getInputs();
+  const r = estimate();
+
+  const buildLabel = {
+    frame: "Frame supply only",
+    erect: "Frame + erection",
+    turnkey: "Turnkey build"
+  }[inpt.build] || inpt.build;
+
+  const opt = [];
+  if (inpt.glazing) opt.push("Glazing included");
+  if (inpt.complexRoof) opt.push("Complex roof geometry");
+  if (inpt.heritage) opt.push("Heritage constraints");
+  if (inpt.airDried) opt.push("Air-dried / specialist oak");
+
+  return [
+    "Nàdar Oak - Oak Frame Project Estimator (Guide)",
+    `Project: ${inpt.projectType} - ${inpt.storeys} storey`,
+    `Size: ${inpt.width}m x ${inpt.length}m (${r.area.toFixed(1)} m²)`,
+    `Build level: ${buildLabel}`,
+    `Options: ${opt.length ? opt.join(", ") : "None"}`,
+    `Oak estimate: ${r.oakM3.toFixed(2)} m³`,
+    `Guide estimate: ${gbpRange(r.min, r.max)} (${r.tier})`,
+    "",
+    "Notes: This is a guide range only. A fixed quotation follows detailed design and a site review."
+  ].join("\n");
+}
+
+function bind(){
+  const els = [
+    "projectType","storeys","width","length",
+    "opt_glazing","opt_complexRoof","opt_heritage","opt_airDried"
+  ];
+  els.forEach(id => document.getElementById(id).addEventListener("input", render));
+  document.querySelectorAll("input[name='build']").forEach(r => r.addEventListener("change", render));
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("projectType").value = "extension";
+    document.getElementById("storeys").value = "1";
+    document.getElementById("width").value = "6";
+    document.getElementById("length").value = "4";
+    document.getElementById("b_frame").checked = true;
+
+    document.getElementById("opt_glazing").checked = true;
+    document.getElementById("opt_complexRoof").checked = false;
+    document.getElementById("opt_heritage").checked = false;
+    document.getElementById("opt_airDried").checked = false;
+
+    document.getElementById("email").value = "";
+    document.getElementById("postcode").value = "";
+    document.getElementById("copied").classList.add("hidden");
+
+    render();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    const text = summaryText();
+    try{
+      await navigator.clipboard.writeText(text);
+      const msg = document.getElementById("copied");
+      msg.classList.remove("hidden");
+      setTimeout(() => msg.classList.add("hidden"), 2200);
+    }catch(e){
+      alert("Could not access clipboard. You can manually copy this text:\n\n" + text);
+    }
+  });
+
+  render();
+}
+
+bind();
+</script>
+</body>
+</html>
